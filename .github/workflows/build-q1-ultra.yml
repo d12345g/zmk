@@ -31,11 +31,12 @@ jobs:
 
       - name: Build Q1 Ultra ANSI
         run: |
-          west build -s app -p -b keychron -- -DSHIELD=keychron_q1_ultra_ansi
+          cd app
+          west build -p -b keychron -- -DSHIELD=keychron_q1_ultra_ansi
 
       - name: Upload firmware
         uses: actions/upload-artifact@v4
         with:
           name: Q1-Ultra-8K-ANSI
-          path: build/zephyr/
+          path: app/build/zephyr/
           if-no-files-found: error
