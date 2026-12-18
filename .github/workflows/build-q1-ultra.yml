@@ -1,5 +1,4 @@
-
-name: Build Q1 Ultra 8K
+name: Build Q1 Ultra 8K v3
 
 on:
   workflow_dispatch:
@@ -15,7 +14,7 @@ jobs:
       image: docker.io/zmkfirmware/zmk-build-arm:3.5
 
     steps:
-      - name: Checkout
+      - name: Checkout your firmware fork
         uses: actions/checkout@v4
         with:
           ref: rtl8762g
@@ -29,17 +28,30 @@ jobs:
       - name: Export Zephyr CMake package
         run: west zephyr-export
 
-      - name: Apply Q1 software transport patch
-        run: python3 q1_transport_patch.py --apply
+      - name: Apply Q1 transport patch v3
+        run: python3 q1_transport_patch_v3.py --apply
 
       - name: Build Q1 Ultra ANSI
         run: |
           cd app
-          west build -p -b keychron -- -DSHIELD=keychron_q1_ultra_ansi
+          west build -d build -p -b keychron -- -DSHIELD=keychron_q1_ultra_ansi
+
+      - name: Collect firmware and build record
+        run: |
+          test -s app/build/zephyr/zmk.bin
+          mkdir -p firmware-v3
+          cp app/build/zephyr/zmk.bin firmware-v3/zmk.bin
+          cp q1-transport-v3-patch.diff firmware-v3/
+          cp q1-transport-v3-build-info.json firmware-v3/
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git rev-parse HEAD > firmware-v3/SOURCE_COMMIT.txt
+          cd firmware-v3
+          sha256sum zmk.bin > SHA256SUMS.txt
 
       - name: Upload firmware
         uses: actions/upload-artifact@v4
         with:
-          name: Q1-Ultra-8K-ANSI
-          path: app/build/zephyr/
+          name: Q1-Ultra-8K-ANSI-v3
+          path: firmware-v3/
           if-no-files-found: error
+          retention-days: 7
