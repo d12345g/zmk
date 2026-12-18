@@ -29,6 +29,9 @@ jobs:
       - name: Export Zephyr CMake package
         run: west zephyr-export
 
+      - name: Apply Q1 software transport patch
+        run: python3 q1_transport_patch.py --apply
+
       - name: Build Q1 Ultra ANSI
         run: |
           cd app
